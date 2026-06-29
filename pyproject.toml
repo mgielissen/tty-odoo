@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tty-odoo"
+version = "0.1.0"
+description = "A TTY/terminal frontend for Odoo 18.0 — generic record browser via the external API."
+readme = "README.md"
+authors = [
+    { name = "Mario", email = "mario@openworx.nl" },
+]
+requires-python = ">=3.11"
+dependencies = [
+    "tomli-w>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pyte>=0.8",
+]
+
+[project.scripts]
+tty-odoo = "tty_odoo.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

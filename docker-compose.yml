@@ -1,0 +1,45 @@
+# Test environment for tty-odoo: Odoo 18.0 + PostgreSQL 16.
+#
+# Start:   docker compose up -d
+# Webclient: http://localhost:8069  (first time: create database, master pwd = "admin")
+# Stop:    docker compose down        (data persists in the volumes)
+# Wipe:    docker compose down -v      (also removes the database volumes)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - tty-odoo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    image: odoo:18.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"   # web / longpolling
+      - "8072:8072"   # live chat / websocket
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - tty-odoo-web:/var/lib/odoo
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8069/web/database/selector >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  tty-odoo-db:
+  tty-odoo-web:
